@@ -1,0 +1,11 @@
+9cad1ddce9e5a63143ba340c9520626b
+::res://::1784062240
+export_presets.cfg::TextFile::-1::1784059955::0::1::::<><><>0<>0<><>::
+icon.svg::CompressedTexture2D::547724648963886419::1784059598::1784061818::1::::<><><>0<>0<>6c9b224162c05e5baa7d822c3b627791<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+::res://autoload/::1784061817
+GameState.gd::GDScript::3958017968487610138::1784059632::0::1::::<>Node<><>0<>0<><>::
+Net.gd::GDScript::3200609545402070835::1784059609::0::1::::<>Node<><>0<>0<><>::
+::res://scenes/::1784061817
+Arena.gd::GDScript::5977085720065582407::1784060677::0::1::::<>Node2D<><>0<>0<><>::
+Main.gd::GDScript::1206498452143791256::1784060724::0::1::::<>Node2D<><>0<>0<><>::
+Main.tscn::PackedScene::5166173264932482541::1784059655::0::1::::<><><>0<>0<><>::res://scenes/Main.gd<>res://scenes/Arena.gd

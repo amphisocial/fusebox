@@ -1,17 +1,26 @@
-; Fusebox — Godot 4 client.
-; Open this folder with Godot 4.3+ and export to Web.
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
 config/name="Fusebox"
 config/description="Three players, one grid, everybody's holding a lit fuse."
 run/main_scene="res://scenes/Main.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
-config/icon="res://icon.svg"
-boot_splash/show_image=false
+config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.078, 0.09, 0.102, 1)
+boot_splash/show_image=false
+config/icon="res://icon.svg"
 
 [autoload]
 
@@ -23,7 +32,6 @@ GameState="*res://autoload/GameState.gd"
 window/size/viewport_width=720
 window/size/viewport_height=760
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 window/handheld/orientation=1
 
 [input]
@@ -61,8 +69,9 @@ drop_fuse={
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=0
-environment/defaults/default_clear_color=Color(0.078, 0.09, 0.102, 1)
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_2d=1
+environment/defaults/default_clear_color=Color(0.078, 0.09, 0.102, 1)
