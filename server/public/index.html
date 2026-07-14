@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fusebox — 3-player fuse arena</title>
+<meta name="description" content="Three players, one grid, everybody's holding a lit fuse. Plays in your browser.">
+<meta name="theme-color" content="#14171a">
+<meta property="og:title" content="Fusebox">
+<meta property="og:description" content="Three players. One grid. Everybody's holding a lit fuse.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171a'/%3E%3Ccircle cx='15' cy='19' r='8' fill='%23222a30' stroke='%23ffcf2d' stroke-width='2'/%3E%3Cpath d='M21 12l5-6' stroke='%23ffcf2d' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='26.5' cy='5.5' r='2.5' fill='%236ee7ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --panel:#14171a;
+    --panel-hi:#1d2226;
+    --panel-edge:#0b0d0f;
+    --hazard:#ffcf2d;
+    --arc:#6ee7ff;
+    --live:#ff4d6d;
+    --ink:#e8e6e1;
+    --dim:#8b9299;
+    --rule:#2b3238;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--panel);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    background-image:
+      radial-gradient(120% 90% at 50% -10%, #232a30 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.16) 3px 4px);
+  }
+  .panel{
+    width:100%;
+    max-width:520px;
+    background:linear-gradient(180deg,var(--panel-hi),#171b1f);
+    border:1px solid var(--rule);
+    border-radius:4px;
+    box-shadow:0 0 0 1px var(--panel-edge), 0 24px 60px rgba(0,0,0,.6);
+    overflow:hidden;
+  }
+
+  /* Hazard tape: the panel is live. */
+  .tape{
+    height:10px;
+    background:repeating-linear-gradient(-45deg,var(--hazard) 0 12px,#14171a 12px 24px);
+    opacity:.9;
+  }
+
+  .head{padding:26px 24px 18px;border-bottom:1px solid var(--rule)}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--dim);
+  }
+  .eyebrow b{color:var(--arc);font-weight:500}
+  h1{
+    font-family:"Bungee",system-ui,sans-serif;
+    font-size:clamp(44px,13vw,68px);
+    line-height:.92;
+    letter-spacing:.01em;
+    color:var(--hazard);
+    margin:10px 0 2px;
+    text-shadow:0 2px 0 #8a6b10, 0 0 34px rgba(255,207,45,.22);
+  }
+  .tagline{color:var(--dim);font-size:15px;line-height:1.55;margin-top:12px;max-width:42ch}
+  .tagline em{color:var(--ink);font-style:normal;font-weight:600}
+
+  /* Circuit directory — real panels label their circuits, so these numbers mean something. */
+  .circuits{list-style:none;padding:8px 24px 6px}
+  .circuits li{
+    display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:baseline;
+    padding:11px 0;border-bottom:1px dashed var(--rule);
+  }
+  .circuits li:last-child{border-bottom:0}
+  .cid{
+    font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--hazard);
+    border:1px solid #443c18;border-radius:2px;text-align:center;padding:2px 0;background:#1f1c10;
+  }
+  .clabel{font-size:14px;font-weight:600;letter-spacing:.02em}
+  .cval{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim);text-align:right}
+
+  /* Signature element: the main breaker. Flip it to get in. */
+  .breaker{
+    margin:14px 20px 20px;
+    display:flex;align-items:center;gap:16px;
+    width:calc(100% - 40px);
+    background:#0f1214;
+    border:1px solid var(--rule);
+    border-radius:3px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    color:inherit;
+    font:inherit;
+    transition:border-color .18s, background .18s;
+  }
+  .breaker:hover{border-color:#4b555c;background:#121619}
+  .breaker:focus-visible{outline:2px solid var(--arc);outline-offset:2px}
+
+  .switch{
+    flex:0 0 auto;width:34px;height:54px;border-radius:3px;
+    background:linear-gradient(180deg,#2a3137,#171b1e);
+    border:1px solid #3a434a;
+    position:relative;
+  }
+  .toggle{
+    position:absolute;left:4px;right:4px;height:22px;border-radius:2px;
+    background:linear-gradient(180deg,#e2e6e8,#9aa3a9);
+    box-shadow:0 2px 0 #5c656b;
+    top:26px;
+    transition:top .16s cubic-bezier(.4,1.6,.5,1);
+  }
+  .breaker[aria-pressed="true"] .toggle{top:4px;background:linear-gradient(180deg,var(--hazard),#c99c12);box-shadow:0 2px 0 #7d6210}
+  .switch::after{
+    content:"OFF";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);
+    font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--dim);letter-spacing:.1em;
+  }
+  .breaker[aria-pressed="true"] .switch::after{content:"ON";color:var(--hazard)}
+
+  .btxt{flex:1;min-width:0}
+  .bmain{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
+  .bsub{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:5px}
+  .g{flex:0 0 auto}
+
+  /* Arc flash on activation. */
+  .arc{
+    position:fixed;inset:0;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 55%, rgba(110,231,255,.9), rgba(255,207,45,.35) 30%, transparent 62%);
+  }
+  .arc.fire{animation:flash .42s ease-out forwards}
+  @keyframes flash{
+    0%{opacity:0}
+    12%{opacity:1}
+    30%{opacity:.25}
+    45%{opacity:.85}
+    100%{opacity:0}
+  }
+
+  .foot{
+    padding:14px 24px 20px;border-top:1px solid var(--rule);
+    font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--dim);line-height:1.7;
+  }
+  .foot kbd{
+    background:#0f1214;border:1px solid var(--rule);border-bottom-width:2px;border-radius:3px;
+    padding:1px 5px;color:var(--ink);font-family:inherit;font-size:10px;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="arc" id="arc" aria-hidden="true"></div>
+
+<main class="panel">
+  <div class="tape" aria-hidden="true"></div>
+
+  <header class="head">
+    <p class="eyebrow">Circuit <b>live</b> · 3-player fuse arena</p>
+    <h1>Fusebox</h1>
+    <p class="tagline">
+      Three players, one grid, everybody's holding a lit fuse.
+      Blow open the crates, grab what falls out, and <em>be the last one breathing</em>.
+    </p>
+  </header>
+
+  <ul class="circuits">
+    <li><span class="cid">C1</span><span class="clabel">Players</span><span class="cval">3 max · bots fill in</span></li>
+    <li><span class="cid">C2</span><span class="clabel">Round</span><span class="cval">100s, then walls close</span></li>
+    <li><span class="cid">C3</span><span class="clabel">Match</span><span class="cval">first to 3 wins</span></li>
+  </ul>
+
+  <button class="breaker" id="signin" aria-pressed="false">
+    <span class="switch" aria-hidden="true"><span class="toggle"></span></span>
+    <span class="btxt">
+      <span class="bmain">
+        <svg class="g" width="17" height="17" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.0 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.0 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 40.2 44 35 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        Sign in with Google
+      </span>
+      <span class="bsub">Main breaker · closes the circuit</span>
+    </span>
+  </button>
+
+  <footer class="foot">
+    Plays in the browser, nothing to install.<br>
+    <kbd>WASD</kbd> or <kbd>arrows</kbd> to move · <kbd>space</kbd> drops a fuse · touch controls on phones.
+  </footer>
+</main>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next') || '/game';
+  const btn = document.getElementById('signin');
+  const arc = document.getElementById('arc');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  btn.addEventListener('click', () => {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = '1';
+    btn.setAttribute('aria-pressed', 'true');
+    const go = () => { location.href = '/auth/google?next=' + encodeURIComponent(next); };
+    if (reduced) return go();
+    arc.classList.add('fire');
+    setTimeout(go, 380);
+  });
+
+  // Already signed in? Don't make them flip the switch twice.
+  fetch('/api/me').then(r => { if (r.ok) location.replace(next); }).catch(() => {});
+</script>
+</body>
+</html>

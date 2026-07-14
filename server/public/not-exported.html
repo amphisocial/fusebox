@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusebox — arena not exported</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--panel:#14171a;--panel-hi:#1d2226;--hazard:#ffcf2d;--arc:#6ee7ff;--ink:#e8e6e1;--dim:#8b9299;--rule:#2b3238}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--panel);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{max-width:560px;background:var(--panel-hi);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .tape{height:10px;background:repeating-linear-gradient(-45deg,var(--hazard) 0 12px,#14171a 12px 24px)}
+  .body{padding:26px 24px}
+  h1{font-family:"Bungee",sans-serif;font-size:26px;color:var(--hazard);line-height:1.1;margin-bottom:12px}
+  p{color:var(--dim);line-height:1.6;font-size:14px;margin-bottom:14px}
+  code,pre{font-family:"IBM Plex Mono",monospace;font-size:12px}
+  pre{background:#0f1214;border:1px solid var(--rule);border-radius:3px;padding:12px;color:var(--arc);
+    overflow-x:auto;line-height:1.7}
+  a{color:var(--arc)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="tape"></div>
+  <div class="body">
+    <h1>The arena isn't wired up yet</h1>
+    <p>
+      The server is running, but <code>server/public/game/index.html</code> is missing — the Godot
+      web export hasn't been built and committed.
+    </p>
+    <p>On your Mac, open <code>client/</code> in Godot 4.3+ and run:</p>
+    <pre>Project → Export… → Web → Export Project
+  → server/public/game/index.html
+
+git add server/public/game
+git commit -m "Export web build"
+git push</pre>
+    <p>Then <code>git pull &amp;&amp; pm2 restart fusebox</code> on the server. Full steps are in <code>DEPLOY.md</code>.</p>
+  </div>
+</main>
+</body>
+</html>
